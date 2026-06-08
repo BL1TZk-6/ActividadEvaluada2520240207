@@ -1,19 +1,20 @@
 import multer from "multer";
-import {cloudinaryStorage} from "cloudinary";
-import {V2 as cloudinary} from "../../config.js"
-import { config } from "dotenv";
+import {CloudinaryStorage} from "multer-storage-cloudinary"
+import {v2 as cloudinary} from "cloudinary"
+import { config } from "../../config.js";
+
 
 cloudinary.config({
-    cloud_name: config.cloudinary.cloud_name,
+    cloud_name: config.cloudinary.clodinary_name,
     api_key: config.cloudinary.cloudinary_api_key,
     api_secret: config.cloudinary.cloudinary_api_secret
 })
 
-const Storage = new cloudinaryStorage ({
+const Storage = new CloudinaryStorage ({
     cloudinary,
     params: {
-        folder: "grupo 1B",
-        allowed_formats: ["JPG", "PNG", "JPEG"]
+        folder: "grupo1B",
+        allowed_formats: ["jpg", "png", "jpeg"]
     }
 })
 

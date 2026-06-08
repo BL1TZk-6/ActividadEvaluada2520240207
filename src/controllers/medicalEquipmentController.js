@@ -19,13 +19,24 @@ medicalEquipmentController.getAllEquipment = async (req, res) => {
 medicalEquipmentController.insertEquipment = async (req, res) => {
     try {
         //#1- Solicito todos los a guardar
-        const {equipmentName, description, brand, isAvailable} = req.body;
+        const {
+            equipmentName,
+            description,
+            brand,
+            model,
+            purchaseDate,
+            maintenanceDate,
+            location,
+            status,
+            isAvailable
+        } = req.body;
         
         //#2- lleno el modelo con los datos
         const newEquipment = new equipmentModel({
             equipmentName,
             description,
             brand,
+            model,
             purchaseDate,
             maintenanceDate,
             location,
@@ -73,13 +84,32 @@ medicalEquipmentController.deleteEquipment = async (req, res) => {
 medicalEquipmentController.updateEquipment = async (req, res) => {
     try {
         //#1 - solicito los nuevos datos
-        const { name, phone, cars, isActive} = req.body;
+        const { equipmentName,
+            description,
+            brand,
+            model,
+            purchaseDate,
+            maintenanceDate,
+            location,
+            status,
+            isAvailable
+        } = req.body;
 
         //Identifico que Equipment voy a actualizar
         const EquipmentFound = await equipmentModel.findById(req.params.id);
 
         const updatedData = {
-            name, phone, cars, isActive
+           equipmentName,
+            description,
+            brand,
+            model,
+            purchaseDate,
+            maintenanceDate,
+            location,
+            image: req.file.path,
+            public_id: req.file.filename,
+            status,
+            isAvailable
         }
 
         if(req.file){

@@ -18,8 +18,7 @@ registerPatientController.register = async (req, res) => {
         address,
         bloodType,
         phoneEmergencyContacts,
-        profilePhoto,
-        public_id,
+        isVerified
     } = req.body
     try {
         const existPatient = await PatientsModel.findOne ({email});
@@ -39,9 +38,8 @@ registerPatientController.register = async (req, res) => {
             address,
             bloodType,
             phoneEmergencyContacts,
-            profilePhoto,
-            public_id,
-            isVerified
+            profilePhoto: req.file.path,
+            public_id: req.file.filename,
         }, 
         config.JWT.secret,
         {expiresIn: "15m"}
@@ -78,7 +76,7 @@ registerPatientController.register = async (req, res) => {
 registerPatientController.verifyCode = async (req, res) => {
     try { 
         const {verificationCodeRequest} = req.body
-        const token = req.cookies.kuki
+        const token = req.cookies.kuki;
         const decoded = jsonwebtoken.verify(token, config.JWT.secret)
 
         const {
@@ -86,15 +84,13 @@ registerPatientController.verifyCode = async (req, res) => {
             name,
             lastName,
             email,
-            password: passwordHashed,
+            password,
             birthDate,
             phone,
             address,
             bloodType,
             phoneEmergencyContacts,
-            profilePhoto,
-            public_id,
-            isVerified
+            profilePhoto
         } = decoded
 
         if (verificationCodeRequest !== storedCode){
@@ -102,19 +98,16 @@ registerPatientController.verifyCode = async (req, res) => {
         }
 
         const newPatient = new PatientsModel({
-            randomNumber: storedCode,
             name,
             lastName,
             email,
-            password: passwordHashed,
+            password,
             birthDate,
             phone,
             address,
             bloodType,
             phoneEmergencyContacts,
-            profilePhoto,
-            public_id,
-            isVerified: true
+            profilePhoto
         });
 
         await newPatient.save()

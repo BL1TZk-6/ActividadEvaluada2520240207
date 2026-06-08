@@ -1,15 +1,15 @@
-import customerModel from "../models/customers.js"
-import bcryptjs from "bcryptjs"
+import patientModel from "../models/patients.js"
+import {v2 as cloudinary} from "cloudinary"
 
 //Array de funciones
-const customerController = {};
+const patientController = {};
 
 
 //SELECT
-customerController.getCustomer = async (req, res) => {
+patientController.getPatient = async (req, res) => {
     try{
-        const customers = await customerModel.find();
-        return res.status(200).json(customers);
+        const patients = await patientModel.find();
+        return res.status(200).json(patients);
     } catch(error){
             console.log("error" + error);
             return res.status(500).json({message: "Internal Server Error"})
@@ -17,18 +17,20 @@ customerController.getCustomer = async (req, res) => {
 };
 
 //UPDATE
-customerController.updateCustomer = async (req, res) => {
+patientController.updatePatient = async (req, res) => {
     try {
     //#1 solicitamo los nuevos datos
-    let {
+    const {
     name,
     lastName,
-    birthdate,
     email,
     password,
-    isVerified,
-    loginAttemps,
-    timeOut,
+    birthDate,
+    phone,
+    address,
+    bloodType,
+    phoneEmergencyContacts,
+    isVerified
     } = req.body;
 
     //validaciones
@@ -46,25 +48,32 @@ customerController.updateCustomer = async (req, res) => {
     }
 
     //#2- solo incluyo los campos que realmente vienen en el body
-    const updates = { name, email };
-    if (lastName !== undefined) updates.lastName = lastName;
-    if (birthdate !== undefined) updates.birthdate = birthdate;
-    if (isVerified !== undefined) updates.isVerified = isVerified;
-    if (loginAttemps !== undefined) updates.loginAttemps = loginAttemps;
-    if (timeOut !== undefined) updates.timeOut = timeOut;
-    if (password !== undefined) updates.password = await bcryptjs.hash(password, 10);
+    const updates = { 
+        name,
+        lastName,
+        email,
+        password,
+        birthDate,
+        phone,
+        address,
+        bloodType,
+        phoneEmergencyContacts,
+        profilePhoto: req.file.path,
+        public_id: req.file.filename,
+        isVerified
+    };
 
-    const customerUpdated = await customerModel.findByIdAndUpdate(
+    const patientUpdated = await patientModel.findByIdAndUpdate(
         req.params.id,
         updates,
         { new: true},
     );
 
-    if(!customerUpdated){
-        return res.status(404).json({message: "Customer not found"})
+    if(!patientUpdated){
+        return res.status(404).json({message: "patient not found"})
     }
 
-    return res.status(200).json({message: "Customer Updated"})
+    return res.status(200).json({message: "patient Updated"})
 
     } catch (error) {
         console.log("error " + error);
@@ -74,20 +83,26 @@ customerController.updateCustomer = async (req, res) => {
 
 //Eliminar 
 
-customerController.deleteCustomer = async (req, res ) => {
+patientController.deletePatient = async (req, res ) => {
     try {
-        const deletedCustomer = await customerModel.findByIdAndDelete(req.params.id);
+
+        const patientFound = await patientModel.findById(req.params.id);
+
+        //Eliminar la imagen de cloudinary
+        await cloudinary.uploader.destroy(patientFound.public_id);
+
+        const deletedpatient = await model.findByIdAndDelete(req.params.id);
 
         //Si no se elimina es por que no encontró el id
-        if(!deletedCustomer){
-            return res.status(404).json({message: "Customer not found"})
+        if(!deletedpatient){
+            return res.status(404).json({message: "patient not found"})
         }
 
-        return res.status(200).json({message: "Customer deleted"})
+        return res.status(200).json({message: "patient deleted"})
     } catch (error) {
         console.log("error" + error);
         return res.status(500).json({message: "Internal Server Error"});
     }
 };
 
-export default customerController;
+export default patientController;

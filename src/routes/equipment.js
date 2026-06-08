@@ -1,5 +1,5 @@
 import express from "express";
-import medicalEquipmentController from "../controllers/medicalEquipmentController";
+import medicalEquipmentController from "../controllers/medicalEquipmentController.js";
 import upload from "../utils/cloudinaryConfig.js"
 
 const router = express.Router();

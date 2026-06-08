@@ -1,6 +1,5 @@
-import patientModel from "../models/patients";
+import patientModel from "../models/patients.js";
 import bcrypt from "bcryptjs";
-import jsonwebtoken, { JsonWebTokenError } from "jsonwebtoken";
 import { config } from "../../config.js";
 
 const loginPatientController = {};

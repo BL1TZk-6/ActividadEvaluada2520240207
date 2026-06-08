@@ -7,7 +7,7 @@ export const config = {
         URI: process.env.DB_URI,
     },
     JWT: {
-        secret: process.JWT_SECRET_KEY,
+        secret: process.env.JWT_secret_key
     },
     email: {
         user_email: process.env.USER_EMAIL,
